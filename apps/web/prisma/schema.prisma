@@ -1,0 +1,89 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  CITIZEN
+  VOLUNTEER
+}
+
+enum RepairCategory {
+  ELECTRONICS
+  SMALL_APPLIANCE
+  TEXTILE
+  BIKE
+  WOOD
+  OTHER
+}
+
+enum RepairStatus {
+  SUBMITTED
+  REVIEWED
+  SCHEDULED
+  IN_REPAIR
+  REPAIRED
+  NOT_REPAIRABLE
+  CANCELLED
+}
+
+model User {
+  id             String    @id @default(uuid())
+  name           String
+  email          String    @unique
+  password       String
+  phone          String?
+  role           Role      @default(CITIZEN)
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  repairRequests RepairRequest[] @relation("CitizenRequests")
+  claimedRequests RepairRequest[] @relation("VolunteerClaims")
+  ownedEvents    RepairEvent[]   @relation("EventOwner")
+}
+
+model RepairRequest {
+  id                   String         @id @default(uuid())
+  title                String
+  category             RepairCategory
+  description          String
+  photos               String[]
+  status               RepairStatus   @default(SUBMITTED)
+  notes                String?
+
+  createdByUserId      String
+  createdBy            User           @relation("CitizenRequests", fields: [createdByUserId], references: [id])
+
+  claimedByVolunteerId String?
+  claimedBy            User?          @relation("VolunteerClaims", fields: [claimedByVolunteerId], references: [id])
+
+  scheduledEventId     String?
+  scheduledEvent       RepairEvent?   @relation(fields: [scheduledEventId], references: [id])
+
+  createdAt            DateTime       @default(now())
+  updatedAt            DateTime       @updatedAt
+}
+
+model RepairEvent {
+  id                 String          @id @default(uuid())
+  title              String
+  location           String
+  startAt            DateTime
+  endAt              DateTime
+  capacity           Int
+
+  volunteerOwnerId   String
+  volunteerOwner     User            @relation("EventOwner", fields: [volunteerOwnerId], references: [id])
+
+  scheduledItems     RepairRequest[]
+
+  createdAt          DateTime        @default(now())
+  updatedAt          DateTime        @updatedAt
+}
