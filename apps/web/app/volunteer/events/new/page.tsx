@@ -38,7 +38,7 @@ export default function NewEventPage() {
 
   // Default dates: next Saturday
   const nextSaturday = new Date();
-  nextSaturday.setDate(nextSaturday.getDate() + (6 - nextSaturday.getDay() + 7) % 7 || 7);
+  nextSaturday.setDate(nextSaturday.getDate() + ((6 - nextSaturday.getDay() + 7) % 7 || 7));
   const defaultStart = new Date(nextSaturday);
   defaultStart.setHours(10, 0, 0, 0);
   const defaultEnd = new Date(nextSaturday);
