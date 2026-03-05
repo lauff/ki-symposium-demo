@@ -37,10 +37,11 @@ async function getRequest(id: string, userId: string) {
 export default async function CitizenRequestDetailPage({
   params,
 }: {
-  params: { id: string };
+  params: Promise<{ id: string }>;
 }) {
   const session = await auth();
-  const request = await getRequest(params.id, session!.user.id);
+  const { id } = await params;
+  const request = await getRequest(id, session!.user.id);
 
   if (!request) notFound();
 

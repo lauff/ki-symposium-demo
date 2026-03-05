@@ -39,11 +39,12 @@ async function getAvailableEvents() {
 export default async function VolunteerRequestDetailPage({
   params,
 }: {
-  params: { id: string };
+  params: Promise<{ id: string }>;
 }) {
   const session = await auth();
+  const { id } = await params;
   const [request, events] = await Promise.all([
-    getRequest(params.id),
+    getRequest(id),
     getAvailableEvents(),
   ]);
 

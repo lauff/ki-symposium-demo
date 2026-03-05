@@ -33,9 +33,9 @@ async function getRequests(status?: string, category?: string) {
 export default async function VolunteerRequestsPage({
   searchParams,
 }: {
-  searchParams: { status?: string; category?: string };
+  searchParams: Promise<{ status?: string; category?: string }>;
 }) {
-  const { status, category } = searchParams;
+  const { status, category } = await searchParams;
   const requests = await getRequests(status, category);
 
   return (
